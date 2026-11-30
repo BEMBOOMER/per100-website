@@ -751,3 +751,14 @@ html.ex-vast, html.ex-vast body { overflow: hidden; }
 .ex-dias:fullscreen > .ex-dias__beeld, .ex-dias.is-groot > .ex-dias__beeld { width: min(100vw, calc(100vh * 16 / 9)) !important; height: auto; border-radius: 0; box-shadow: none; }
 .ex-dias:fullscreen > .ex-dias__balk, .ex-dias.is-groot > .ex-dias__balk { display: none !important; }
 .ex-dias:fullscreen.is-stil, .ex-dias.is-groot.is-stil, .ex-dias:fullscreen.is-stil *, .ex-dias.is-groot.is-stil * { cursor: none !important; }
+/* Telefoon (30 nov): knoppen bovenaan netjes onder elkaar, geen losse band achter de dia's, balk in twee rijen, video's op één lijn */
+.ex-raster--vier { align-items: start; }
+@media (max-width: 760px) {
+  .ex-snel ul { flex-wrap: wrap; overflow: visible; gap: 6px; padding: 10px 0; }
+  .ex-snel a { padding: 6px 12px; font-size: 13px; }
+  .ex-dias::before { display: none; }
+  .ex-dias__balk { display: grid; grid-template-columns: 48px auto 48px; justify-content: center; align-items: center; column-gap: 12px; row-gap: 10px; width: 100%; border-radius: 24px; padding: 12px; }
+  .ex-dias__balk .knop { grid-column: 1 / -1; width: 100%; justify-content: center; text-align: center; }
+  .ex-dias__balk .knop--tweede { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) { .ex-dias__balk .knop, .ex-dias__balk .ex-groot { justify-self: stretch; width: auto !important; min-width: 0; display: flex; align-items: center; justify-content: center; } }
