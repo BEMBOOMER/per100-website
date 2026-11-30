@@ -118,7 +118,7 @@
   var lb = box.querySelector('[data-lb]'), lbImg = box.querySelector('[data-lb-img]'), lbTitel = box.querySelector('[data-lb-titel]'), groep = [], gi = 0;
   var vlak = box.querySelector('[data-lb-vlak]'), z = 1, tx = 0, ty = 0;
   function zet() { lbImg.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + z + ')'; }
-  function zoomOp(nz, cxp, cyp) { nz = Math.max(1, Math.min(8, nz)); var r = lbImg.getBoundingClientRect();
+  function zoomOp(nz, cxp, cyp) { nz = Math.max(1, Math.min(16, nz)); var r = lbImg.getBoundingClientRect();
     var px = (cxp == null ? r.left + r.width / 2 : cxp), py = (cyp == null ? r.top + r.height / 2 : cyp);
     var lx = (px - r.left) / z, ly = (py - r.top) / z; tx += (px - r.left) - lx * nz; ty += (py - r.top) - ly * nz; z = nz; if (z === 1) { tx = 0; ty = 0; } zet(); }
   function herstel() { z = 1; tx = 0; ty = 0; zet(); }
@@ -159,6 +159,12 @@
     try { var p = f.call(box); if (p && p.catch) p.catch(function () { venster(true); }); } catch (e) { venster(true); }
     setTimeout(function () { if (!document.fullscreenElement && !box.classList.contains('is-groot')) venster(true); }, 450); });
   document.addEventListener('fullscreenchange', knop);
+  // op volledig scherm: geen UI; klik op de dia bladert verder, de muis verdwijnt als hij stilstaat
+  function isGroot() { return !!document.fullscreenElement || box.classList.contains('is-groot'); }
+  var beeldVak = box.querySelector('.ex-dias__beeld'), stilT = null;
+  beeldVak.addEventListener('click', function (e) { if (!isGroot() || !lb.hidden) return; if (e.target.closest('video, .ex-dia-beeld, .ex-dia-video, button')) return;
+    var r = beeldVak.getBoundingClientRect(); stap(e.clientX < r.left + r.width * 0.25 ? -1 : 1); });
+  box.addEventListener('mousemove', function () { box.classList.remove('is-stil'); clearTimeout(stilT); if (isGroot()) stilT = setTimeout(function () { box.classList.add('is-stil'); }, 1500); });
   document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (lb && !lb.hidden) { lbDicht(); e.stopPropagation(); return; } if (box.classList.contains('is-groot')) venster(false); });
   document.addEventListener('keydown', function (e) {
     if (e.target && /VIDEO|INPUT|TEXTAREA/.test(e.target.tagName)) { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; }

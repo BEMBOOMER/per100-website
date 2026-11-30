@@ -740,9 +740,14 @@ html.ex-vast, html.ex-vast body { overflow: hidden; }
 .ex-dias.is-groot > .ex-dias__beeld, .ex-dias:fullscreen > .ex-dias__beeld { position: relative; }
 .ex-lb__vlak { position: absolute; inset: 4% 5% 9%; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: grab; touch-action: none; }
 .ex-lb__vlak.is-slepen { cursor: grabbing; }
-.ex-dias__beeld .ex-lb__vlak img { transform-origin: 0 0; will-change: transform; user-select: none; -webkit-user-drag: none; }
+.ex-dias__beeld .ex-lb__vlak img { transform-origin: 0 0; user-select: none; -webkit-user-drag: none; }
 .ex-lb__zoom { position: absolute; left: 2%; bottom: 1.6%; display: flex; gap: 8px; }
 .ex-lb__zoom .ex-pijl { width: 44px; height: 44px; font-size: 18px; border-color: var(--zilver); color: var(--zilver); }
 .ex-lb__zoom .ex-pijl[data-zoom="0"] { font-size: 12px; font-weight: 700; }
 .ex-blok:not(.donker) .ex-video figcaption { color: var(--tekst-zacht); }
 .ex-blok.donker .ex-beeld figcaption { color: var(--tekst-zacht-zwart); }
+/* Volledig scherm (30 nov): alleen de dia, zonder rand en zonder balk. Pijltjes, spatie of klikken bladert, Esc sluit. */
+.ex-dias:fullscreen, .ex-dias.is-groot { padding: 0 !important; background: #000; }
+.ex-dias:fullscreen > .ex-dias__beeld, .ex-dias.is-groot > .ex-dias__beeld { width: min(100vw, calc(100vh * 16 / 9)) !important; height: auto; border-radius: 0; box-shadow: none; }
+.ex-dias:fullscreen > .ex-dias__balk, .ex-dias.is-groot > .ex-dias__balk { display: none !important; }
+.ex-dias:fullscreen.is-stil, .ex-dias.is-groot.is-stil, .ex-dias:fullscreen.is-stil *, .ex-dias.is-groot.is-stil * { cursor: none !important; }
