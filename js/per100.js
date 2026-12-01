@@ -140,9 +140,18 @@
   box.querySelector('[data-lb-dicht]').addEventListener('click', lbDicht);
   lb.addEventListener('click', function (e) { if (e.target === lb) lbDicht(); });
   document.addEventListener('keydown', function (e) { if (lb.hidden) return; if (e.key === '+' || e.key === '=') zoomOp(z * 1.5); if (e.key === '-') zoomOp(z / 1.5); if (e.key === '0') herstel(); });
-  function stap(r) { if (!lb.hidden) { var k = gi + r; if (k < 0 || k >= groep.length) lbDicht(); else lbToon(k); return; } toon(nu + r); }
-  function toon(i) { nu = (i + dias.length) % dias.length; if (lb && !lb.hidden) lbDicht();
-    for (var k = 0; k < dias.length; k++) dias[k].classList.toggle('is-actief', k === nu);
+  function stap(r) { if (!lb.hidden) { var k = gi + r; if (k < 0 || k >= groep.length) lbDicht(); else lbToon(k); return; } toon(nu + r, r); }
+  // overgang (1 dec): nieuwe dia schuift in uit de bladerrichting, oude glijdt weg, de twee strepen vegen erover.
+  // Alleen het hele beeld beweegt en het eindigt op ware grootte, dus de dia blijft even scherp.
+  var veeg = document.createElement('div'); veeg.className = 'ex-veeg'; veeg.setAttribute('aria-hidden', 'true'); veeg.innerHTML = '<span></span><span></span>';
+  box.querySelector('.ex-dias__beeld').appendChild(veeg);
+  function wis(el) { el.classList.remove('komt-v', 'komt-t', 'gaat-v', 'gaat-t'); }
+  function toon(i, r) { var oud = nu; nu = (i + dias.length) % dias.length; if (lb && !lb.hidden) lbDicht();
+    var anim = r && oud !== nu;
+    for (var k = 0; k < dias.length; k++) { wis(dias[k]); dias[k].classList.toggle('is-actief', k === nu); }
+    if (anim) { void dias[nu].offsetWidth; dias[nu].classList.add(r > 0 ? 'komt-v' : 'komt-t'); dias[oud].classList.add(r > 0 ? 'gaat-v' : 'gaat-t');
+      box.classList.remove('is-wissel'); void box.offsetWidth; box.classList.add('is-wissel'); box.setAttribute('data-richting', r > 0 ? 'v' : 't');
+      clearTimeout(toon.t); toon.t = setTimeout(function () { box.classList.remove('is-wissel'); for (var k = 0; k < dias.length; k++) wis(dias[k]); }, 700); }
     for (var v = 0; v < vids.length; v++) { var aan = +vids[v].getAttribute('data-bij') === nu; vids[v].classList.toggle('is-actief', aan); var el = vids[v].querySelector('video'); if (el && !aan && !el.paused) el.pause(); }
     teller.textContent = (nu + 1) + ' / ' + dias.length;
     var volgende = dias[(nu + 1) % dias.length]; if (volgende.loading === 'lazy') volgende.loading = 'eager'; }

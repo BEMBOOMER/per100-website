@@ -771,3 +771,33 @@ html.ex-vast, html.ex-vast body { overflow: hidden; }
 }
 /* Homepage: de lanceerfilm (16:9) in het venster */
 .venster video.venster__film { aspect-ratio: 16 / 9; width: min(92vw, 1280px, calc(84vh * 16 / 9)); height: auto; max-height: none; }
+/* Presentatie op de site (1 dec): overgang tussen dia's. Alleen het hele beeld beweegt en eindigt op ware grootte (scherp). */
+.ex-dias__beeld { overflow: hidden; }
+.ex-dias__beeld img.komt-v { animation: dia-in-v 0.55s var(--uit) both; }
+.ex-dias__beeld img.komt-t { animation: dia-in-t 0.55s var(--uit) both; }
+.ex-dias__beeld img.gaat-v { animation: dia-uit-v 0.45s var(--uit) both; opacity: 1; z-index: 0; }
+.ex-dias__beeld img.gaat-t { animation: dia-uit-t 0.45s var(--uit) both; opacity: 1; z-index: 0; }
+.ex-dias__beeld img.is-actief { z-index: 1; }
+@keyframes dia-in-v { from { opacity: 0; transform: translateX(7%); } to { opacity: 1; transform: none; } }
+@keyframes dia-in-t { from { opacity: 0; transform: translateX(-7%); } to { opacity: 1; transform: none; } }
+@keyframes dia-uit-v { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-5%) scale(0.97); } }
+@keyframes dia-uit-t { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(5%) scale(0.97); } }
+/* de twee strepen uit het logo vegen schuin over het beeld */
+.ex-veeg { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+.ex-veeg span { position: absolute; top: -20%; bottom: -20%; left: -40%; width: 9%; background: var(--teal); transform: skewX(-22deg); }
+.ex-veeg span + span { width: 9%; }
+.ex-dias.is-wissel[data-richting="v"] .ex-veeg span { animation: veeg-v 0.6s var(--uit) both; }
+.ex-dias.is-wissel[data-richting="t"] .ex-veeg span { animation: veeg-t 0.6s var(--uit) both; }
+.ex-dias.is-wissel .ex-veeg span + span { animation-delay: 0.06s; }
+@keyframes veeg-v { from { left: -25%; transform: skewX(-22deg); } to { left: 120%; transform: skewX(-22deg); } }
+@keyframes veeg-t { from { left: 120%; transform: skewX(-22deg); } to { left: -25%; transform: skewX(-22deg); } }
+.ex-veeg span:first-child { margin-left: 0; } .ex-veeg span + span { margin-left: 12%; }
+/* video's en klikbare plaatjes pas als de dia staat */
+.ex-dias.is-wissel .ex-dia-video.is-actief, .ex-dias.is-wissel .ex-dia-beeld.is-actief { animation: dia-erbij 0.3s ease 0.4s both; }
+@keyframes dia-erbij { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .ex-dias__beeld img.komt-v, .ex-dias__beeld img.komt-t, .ex-dias__beeld img.gaat-v, .ex-dias__beeld img.gaat-t { animation: dia-zacht 0.25s ease both; }
+  .ex-dias__beeld img.gaat-v, .ex-dias__beeld img.gaat-t { animation-direction: reverse; }
+  .ex-veeg { display: none; }
+}
+@keyframes dia-zacht { from { opacity: 0; } to { opacity: 1; } }
