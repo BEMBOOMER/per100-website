@@ -140,7 +140,15 @@
   box.querySelector('[data-lb-dicht]').addEventListener('click', lbDicht);
   lb.addEventListener('click', function (e) { if (e.target === lb) lbDicht(); });
   document.addEventListener('keydown', function (e) { if (lb.hidden) return; if (e.key === '+' || e.key === '=') zoomOp(z * 1.5); if (e.key === '-') zoomOp(z / 1.5); if (e.key === '0') herstel(); });
-  function stap(r) { if (!lb.hidden) { var k = gi + r; if (k < 0 || k >= groep.length) lbDicht(); else lbToon(k); return; } toon(nu + r, r); }
+  // dia's met stappen (1 dec): de pijlen bladeren eerst door de stappen in dezelfde dia, zoals de klikken in PowerPoint
+  var sub = 0;
+  function lijst(d) { var st = d.getAttribute('data-stappen'); if (!st) return null; if (!d.dataset.src0) d.dataset.src0 = d.getAttribute('src'); return [d.dataset.src0].concat(st.split(',')); }
+  function zetSub(k) { var d = dias[nu], l = lijst(d); if (!l) return; sub = k; d.setAttribute('src', l[k]);
+    teller.textContent = (nu + 1) + ' / ' + dias.length + '  ·  scherm ' + (k + 1) + ' / ' + l.length;
+    if (!d.dataset.geladen) { d.dataset.geladen = 1; l.forEach(function (u) { var im = new Image(); im.src = u; }); } }
+  function stap(r) { if (!lb.hidden) { var k = gi + r; if (k < 0 || k >= groep.length) lbDicht(); else lbToon(k); return; }
+    var l = lijst(dias[nu]); if (l && sub + r >= 0 && sub + r < l.length) { zetSub(sub + r); return; }
+    toon(nu + r, r); }
   // overgang (1 dec): nieuwe dia schuift in uit de bladerrichting, oude glijdt weg, de twee strepen vegen erover.
   // Alleen het hele beeld beweegt en het eindigt op ware grootte, dus de dia blijft even scherp.
   var veeg = document.createElement('div'); veeg.className = 'ex-veeg'; veeg.setAttribute('aria-hidden', 'true'); veeg.innerHTML = '<span></span><span></span>';
@@ -153,7 +161,8 @@
       box.classList.remove('is-wissel'); void box.offsetWidth; box.classList.add('is-wissel'); box.setAttribute('data-richting', r > 0 ? 'v' : 't');
       clearTimeout(toon.t); toon.t = setTimeout(function () { box.classList.remove('is-wissel'); for (var k = 0; k < dias.length; k++) wis(dias[k]); }, 700); }
     for (var v = 0; v < vids.length; v++) { var aan = +vids[v].getAttribute('data-bij') === nu; vids[v].classList.toggle('is-actief', aan); var el = vids[v].querySelector('video'); if (el && !aan && !el.paused) el.pause(); }
-    teller.textContent = (nu + 1) + ' / ' + dias.length;
+    teller.textContent = (nu + 1) + ' / ' + dias.length; sub = 0;
+    var ln = lijst(dias[nu]); if (ln) zetSub(r < 0 && oud !== nu ? ln.length - 1 : 0);
     var volgende = dias[(nu + 1) % dias.length]; if (volgende.loading === 'lazy') volgende.loading = 'eager'; }
   box.querySelector('[data-vorige]').addEventListener('click', function () { stap(-1); });
   box.querySelector('[data-volgende]').addEventListener('click', function () { stap(1); });
