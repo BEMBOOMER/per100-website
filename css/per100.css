@@ -762,3 +762,12 @@ html.ex-vast, html.ex-vast body { overflow: hidden; }
   .ex-dias__balk .knop--tweede { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) { .ex-dias__balk .knop, .ex-dias__balk .ex-groot { justify-self: stretch; width: auto !important; min-width: 0; display: flex; align-items: center; justify-content: center; } }
+/* Mobiel menu (1 dec): links als volle rij, lijn onder elke rij in plaats van door de tekst */
+@media (max-width: 860px) {
+  .menu.is-open .menu__links { width: 100%; }
+  .menu.is-open .menu__links a { display: block; width: 100%; padding: 16px 0; line-height: 24px; border-bottom: 1px solid rgba(49, 47, 47, 0.16); }
+  .menu.is-open .menu__links a:last-child { border-bottom: 0; }
+  .menu.is-open .menu__links a[aria-current="page"] { color: var(--kool); font-weight: 700; }
+}
+/* Homepage: de lanceerfilm (16:9) in het venster */
+.venster video.venster__film { aspect-ratio: 16 / 9; width: min(92vw, 1280px, calc(84vh * 16 / 9)); height: auto; max-height: none; }
